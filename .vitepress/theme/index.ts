@@ -1,13 +1,27 @@
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { h, defineComponent } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { h, defineComponent, inject, onMounted, type InjectionKey } from 'vue'
+import { useData, withBase, inBrowser, type EnhanceAppContext } from 'vitepress'
 import { chapters, cases } from '../course'
 import './style.css'
 
+const mountedKey: InjectionKey<() => void> = Symbol('initial page mounted')
+
 export default {
   extends: DefaultTheme,
+  enhanceApp({ app, router }: EnhanceAppContext) {
+    if (!inBrowser) return
+    // The initial lean module must hydrate the HTML it was rendered from.
+    // Hold navigation during that download, then let VitePress handle it.
+    const ready = new Promise<void>(resolve => app.provide(mountedKey, resolve))
+    let initial = true
+    router.onBeforeRouteChange = () => {
+      if (!initial) return ready
+      initial = false
+    }
+  },
   Layout: defineComponent({
     setup() {
+      onMounted(inject(mountedKey, () => {}))
       const { page } = useData()
       return () => h(DefaultTheme.Layout, null, {
         'doc-before': () => {

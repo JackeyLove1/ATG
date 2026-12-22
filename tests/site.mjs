@@ -69,6 +69,30 @@ let browser
 try {
   browser=await chromium.launch(process.env.CHROME_BIN ?
     {executablePath:process.env.CHROME_BIN} : {channel:'chrome'})
+  if (!single) {
+    // A reader may click the title while the first chapter is still loading.
+    // Delay only its JS, keeping the actual server-rendered link available.
+    const cold = await browser.newPage({viewport:{width:1360,height:900}})
+    cold.on('pageerror',e=>errors.push(['early navigation',e.message]))
+    cold.on('console',m=>{if(m.type()==='error') errors.push(['early navigation',m.text()])})
+    let release
+    const pending = new Promise(resolve=>{release=resolve})
+    await cold.route('**/erh_assembly.md.*.lean.js',async route=>{
+      await pending
+      await route.continue()
+    })
+    try {
+      await cold.goto(base+'/erh/assembly.html#carry-size',{waitUntil:'domcontentloaded'})
+      await cold.waitForFunction(()=>window.__VITEPRESS__===true)
+      assert.equal(await cold.evaluate(()=>!!document.querySelector('#app').__vue_app__),false)
+      await cold.locator('.VPNavBarTitle a.title').click()
+    } finally { release() }
+    await cold.waitForURL(home)
+    await cold.waitForSelector('.cover-lab',{timeout:8000})
+    await cold.locator('.cover-lab .handle').press('ArrowDown')
+    assert.notEqual(await cold.locator('.cover-meta strong').innerText(),'1.500')
+    await cold.close()
+  }
   const ids=new Map(), links=new Set()
   let formulas=0,roadmaps=0,figures=0
   const page=await browser.newPage()
