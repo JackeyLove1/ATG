@@ -168,6 +168,18 @@ try {
     await page.goForward()
     await page.waitForSelector('.go')
   }
+  // Navigating immediately after two scrolls leaves a pending outline update.
+  // It must not read the previous document's unmounted marker on the cover.
+  await page.locator('.key a[href*="erh/guide.html"]').click()
+  await page.waitForSelector('.outline-marker', {state:'attached'})
+  await page.evaluate(()=>{
+    window.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('scroll'))
+    document.querySelector('.VPNavBarTitle a.title').click()
+  })
+  await page.waitForURL(home)
+  await page.waitForSelector('.cover-lab')
+  await page.evaluate(()=>new Promise(done=>setTimeout(done,150)))
   const handle=page.locator('.cover-lab .handle')
   await handle.focus()
   await page.keyboard.press('ArrowDown')

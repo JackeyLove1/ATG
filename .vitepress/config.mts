@@ -33,6 +33,19 @@ const groups = chapters.map((c, i) => ({
 
 export default defineConfig({
   base,
+  vite: {
+    plugins: [{
+      name: 'atg-outline-unmount',
+      enforce: 'pre',
+      transform(source, id) {
+        // In VitePress 1.6.4 a trailing 100 ms scroll callback can run after
+        // navigating to the cover, when both outline refs have been removed.
+        if (!id.endsWith('/vitepress/dist/client/theme-default/composables/outline.js')) return
+        return source.replace('function activateLink(hash) {',
+          'function activateLink(hash) { if (!container.value || !marker.value) return;')
+      }
+    }]
+  },
   outDir: base === '/' ? '.vitepress/dist' : '.vitepress/dist-pages',
   lang: 'zh-CN',
   title: '算术张量几何',
