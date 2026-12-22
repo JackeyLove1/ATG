@@ -1,0 +1,35 @@
+{
+  "name": "atg-notes",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev .",
+    "docs:build": "vitepress build .",
+    "docs:preview": "vitepress preview .",
+    "test": "node --test tests/*.test.mjs",
+    "test:site": "node tests/site.mjs",
+    "docs:single": "npm run docs:build && node deploy/pack.mjs",
+    "test:single": "node tests/site.mjs --single",
+    "test:cml": "node tests/cml.mjs",
+    "cml:share": "npm test && npm run docs:single && npm run test:single && node deploy/publish.mjs && npm run test:cml",
+    "docs:pages": "ATG_BASE=/ATG/ vitepress build .",
+    "test:pages": "ATG_BASE=/ATG/ node tests/site.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "beautiful-mermaid": "^1.1.3",
+    "markdown-it-mathjax3": "^4.3.2",
+    "playwright-core": "^1.66.1",
+    "rollup": "4.71.1",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  },
+  "license": "MIT",
+  "homepage": "https://jackeylove1.github.io/ATG/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JackeyLove1/ATG.git"
+  }
+}
